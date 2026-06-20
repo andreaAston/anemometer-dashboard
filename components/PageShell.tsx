@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
 import { useReadings } from "@/lib/useReadings";
+import { useAuth } from "@/lib/useAuth";
 
 export function PageShell({
   title,
@@ -13,7 +16,27 @@ export function PageShell({
   subtitle: string;
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const { session, loading } = useAuth();
   const { isLive, lastSyncLabel, error } = useReadings();
+
+  useEffect(() => {
+    if (!loading && !session) {
+      router.push("/login");
+    }
+  }, [loading, session, router]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ color: "var(--color-ink)" }}>
+        Loading...
+      </div>
+    );
+  }
+
+  if (!session) {
+    return null;
+  }
 
   return (
     <div className="flex h-screen overflow-hidden">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Activity,
@@ -10,7 +10,9 @@ import {
   Cpu,
   Settings,
   Wind,
+  LogOut,
 } from "lucide-react";
+import { signOut } from "@/lib/useAuth";
 
 const NAV_ITEMS = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/" },
@@ -28,11 +30,17 @@ export function Sidebar({
   isLive: boolean;
   lastSyncLabel: string;
 }) {
+  const router = useRouter();
   const pathname = usePathname();
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.push("/login");
+  };
 
   return (
     <aside
-      className="flex h-full w-16 md:w-60 shrink-0 flex-col justify-between px-2 md:px-4 py-6"
+      className="flex h-full w-16 md:w-60 shrink-0 flex-col gap-3 px-2 md:px-4 py-6"
       style={{ background: "var(--color-sidebar)" }}
     >
       <div>
@@ -74,26 +82,40 @@ export function Sidebar({
         </nav>
       </div>
 
-      <div
-        className="rounded-lg px-2 md:px-3 py-2 text-[12px] flex items-center md:block gap-2"
-        style={{ background: "var(--color-sidebar-hover)" }}
-        title={`Status: ${isLive ? "System Online" : "Offline"} • Last sync: ${lastSyncLabel}`}
-      >
-        <div className="flex items-center gap-2 md:gap-1">
-          <span
-            className={`h-2 w-2 rounded-full ${isLive ? "animate-pulse-live" : ""}`}
-            style={{
-              background: isLive ? "var(--color-live)" : "var(--color-danger)",
-            }}
-          />
-          <span className="hidden md:inline text-white/80">
-            {isLive ? "System Online" : "Offline"}
-          </span>
+      <div>
+        <div
+          className="rounded-lg px-2 md:px-3 py-2 text-[12px] flex items-center md:block gap-2"
+          style={{ background: "var(--color-sidebar-hover)" }}
+          title={`Status: ${isLive ? "System Online" : "Offline"} • Last sync: ${lastSyncLabel}`}
+        >
+          <div className="flex items-center gap-2 md:gap-1">
+            <span
+              className={`h-2 w-2 rounded-full ${isLive ? "animate-pulse-live" : ""}`}
+              style={{
+                background: isLive ? "var(--color-live)" : "var(--color-danger)",
+              }}
+            />
+            <span className="hidden md:inline text-white/80">
+              {isLive ? "System Online" : "Offline"}
+            </span>
+          </div>
+          <div className="hidden md:block mt-2 text-white/45">
+            <p>Power: Supercapacitor</p>
+            <p>Last sync: {lastSyncLabel}</p>
+          </div>
         </div>
-        <div className="hidden md:block mt-2 text-white/45">
-          <p>Power: Supercapacitor</p>
-          <p>Last sync: {lastSyncLabel}</p>
-        </div>
+
+        <button
+          type="button"
+          onClick={handleSignOut}
+          title="Log Out"
+          aria-label="Log Out"
+          className="mt-3 flex w-full items-center justify-center md:justify-start gap-0 md:gap-3 rounded-md px-2 md:px-3 py-2 text-left text-sm transition-colors hover:bg-white/10"
+          style={{ color: "rgba(255,255,255,0.65)" }}
+        >
+          <LogOut className="h-4 w-4 shrink-0" strokeWidth={2} />
+          <span className="hidden md:inline ml-2">Log Out</span>
+        </button>
       </div>
     </aside>
   );
