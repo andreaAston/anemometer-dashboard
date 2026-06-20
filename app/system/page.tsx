@@ -86,42 +86,44 @@ export default function SystemStatusPage() {
             harvesting is abundant.
           </p>
 
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-[var(--color-ink-muted)]">
-                <th className="pb-2 font-medium">State</th>
-                <th className="pb-2 font-medium">Voltage</th>
-                <th className="pb-2 font-medium">Sleep</th>
-                <th className="pb-2 font-medium">SD Log</th>
-                <th className="pb-2 font-medium">WiFi</th>
-                <th className="pb-2 font-medium">Occurrences</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stateCounts.map((tier) => (
-                <tr key={tier.state} className="border-t" style={{ borderColor: "var(--color-border)" }}>
-                  <td className="py-2.5 font-medium">{tier.state}</td>
-                  <td className="py-2.5 tabular-nums text-[var(--color-ink-muted)]">{tier.range}</td>
-                  <td className="py-2.5 tabular-nums text-[var(--color-ink-muted)]">{tier.sleep}</td>
-                  <td className="py-2.5">
-                    <span
-                      className="inline-block h-1.5 w-1.5 rounded-full"
-                      style={{ background: "var(--color-live)" }}
-                    />
-                  </td>
-                  <td className="py-2.5">
-                    <span
-                      className="inline-block h-1.5 w-1.5 rounded-full"
-                      style={{
-                        background: tier.wifi ? "var(--color-live)" : "var(--color-border)",
-                      }}
-                    />
-                  </td>
-                  <td className="py-2.5 tabular-nums">{tier.count}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="text-[10px] sm:text-[11px] uppercase tracking-wide text-[var(--color-ink-muted)]">
+                  <th className="pb-2 font-medium whitespace-nowrap">State</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">Voltage</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">Sleep</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">SD Log</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">WiFi</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">Occurrences</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {stateCounts.map((tier) => (
+                  <tr key={tier.state} className="border-t" style={{ borderColor: "var(--color-border)" }}>
+                    <td className="py-2.5 font-medium text-xs sm:text-sm whitespace-nowrap">{tier.state}</td>
+                    <td className="py-2.5 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">{tier.range}</td>
+                    <td className="py-2.5 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">{tier.sleep}</td>
+                    <td className="py-2.5">
+                      <span
+                        className="inline-block h-1.5 w-1.5 rounded-full"
+                        style={{ background: "var(--color-live)" }}
+                      />
+                    </td>
+                    <td className="py-2.5">
+                      <span
+                        className="inline-block h-1.5 w-1.5 rounded-full"
+                        style={{
+                          background: tier.wifi ? "var(--color-live)" : "var(--color-border)",
+                        }}
+                      />
+                    </td>
+                    <td className="py-2.5 tabular-nums text-xs sm:text-sm">{tier.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </PageShell>

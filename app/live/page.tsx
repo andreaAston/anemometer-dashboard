@@ -1,20 +1,15 @@
 "use client";
 
+import { Fragment } from "react";
 import { PageShell } from "@/components/PageShell";
 import { WindGauge } from "@/components/WindGauge";
 import { useReadings } from "@/lib/useReadings";
-
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-}
+import { formatTimeWithYear, groupByYear } from "@/lib/date";
 
 export default function LiveDataPage() {
   const { latest, history, isLive } = useReadings();
   const recent = [...history].reverse().slice(0, 20);
+  const groupedRecent = groupByYear(recent);
 
   return (
     <PageShell
@@ -88,52 +83,63 @@ export default function LiveDataPage() {
             </p>
           ) : (
             <div className="max-h-[560px] overflow-y-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="sticky top-0" style={{ background: "var(--color-surface)" }}>
-                  <tr className="text-[11px] uppercase tracking-wide text-[var(--color-ink-muted)]">
-                    <th className="pb-2 font-medium">Time</th>
-                    <th className="pb-2 font-medium">Wind Speed</th>
-                    <th className="pb-2 font-medium">Voltage</th>
-                    <th className="pb-2 font-medium">Energy</th>
-                    <th className="pb-2 font-medium">State</th>
-                    <th className="pb-2 font-medium">LDO</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recent.map((r, i) => (
-                    <tr
-                      key={r.id}
-                      className="border-t"
-                      style={{
-                        borderColor: "var(--color-border)",
-                        opacity: i === 0 ? 1 : Math.max(0.55, 1 - i * 0.02),
-                      }}
-                    >
-                      <td className="py-2 tabular-nums text-[var(--color-ink-muted)]">
-                        {formatTime(r.inserted_at)}
-                      </td>
-                      <td className="py-2 font-medium tabular-nums">
-                        {r.wind_speed_ms.toFixed(2)} m/s
-                      </td>
-                      <td className="py-2 tabular-nums text-[var(--color-ink-muted)]">
-                        {r.voltage_v.toFixed(2)} V
-                      </td>
-                      <td className="py-2 tabular-nums text-[var(--color-ink-muted)]">
-                        {r.energy_j.toFixed(1)} J
-                      </td>
-                      <td className="py-2 text-[var(--color-ink-muted)]">{r.pwr_state}</td>
-                      <td className="py-2">
-                        <span
-                          className="inline-block h-1.5 w-1.5 rounded-full"
-                          style={{
-                            background: r.ldo_ok ? "var(--color-live)" : "var(--color-danger)",
-                          }}
-                        />
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] text-left text-xs sm:text-sm">
+                  <thead className="sticky top-0" style={{ background: "var(--color-surface)" }}>
+                    <tr className="text-[10px] sm:text-[11px] uppercase tracking-wide text-[var(--color-ink-muted)]">
+                      <th className="pb-2 font-medium whitespace-nowrap">Time</th>
+                      <th className="pb-2 font-medium whitespace-nowrap">Wind Speed</th>
+                      <th className="pb-2 font-medium whitespace-nowrap">Voltage</th>
+                      <th className="pb-2 font-medium whitespace-nowrap">Energy</th>
+                      <th className="pb-2 font-medium whitespace-nowrap">State</th>
+                      <th className="pb-2 font-medium whitespace-nowrap">LDO</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {groupedRecent.map(({ year, items }) => (
+                      <Fragment key={year}>
+                        <tr className="border-t bg-[var(--color-surface)]">
+                          <td colSpan={6} className="py-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">
+                            {year}
+                          </td>
+                        </tr>
+                        {items.map((r, i) => (
+                          <tr
+                            key={r.id}
+                            className="border-t"
+                            style={{
+                              borderColor: "var(--color-border)",
+                              opacity: i === 0 ? 1 : Math.max(0.55, 1 - i * 0.02),
+                            }}
+                          >
+                            <td className="py-2 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
+                              {formatTimeWithYear(r.inserted_at)}
+                            </td>
+                            <td className="py-2 font-medium tabular-nums text-xs sm:text-sm whitespace-nowrap">
+                              {r.wind_speed_ms.toFixed(2)} m/s
+                            </td>
+                            <td className="py-2 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
+                              {r.voltage_v.toFixed(2)} V
+                            </td>
+                            <td className="py-2 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
+                              {r.energy_j.toFixed(1)} J
+                            </td>
+                            <td className="py-2 text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">{r.pwr_state}</td>
+                            <td className="py-2">
+                              <span
+                                className="inline-block h-1.5 w-1.5 rounded-full"
+                                style={{
+                                  background: r.ldo_ok ? "var(--color-live)" : "var(--color-danger)",
+                                }}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

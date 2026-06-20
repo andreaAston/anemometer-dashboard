@@ -43,28 +43,30 @@ export function PageShell({
       <Sidebar isLive={isLive} lastSyncLabel={lastSyncLabel} />
 
       <main className="flex-1 overflow-y-auto px-8 py-6">
-        <div className="mb-6 flex items-start justify-between">
-          <div>
-            <h1 className="font-display text-2xl font-medium">{title}</h1>
-            <p className="mt-0.5 text-sm text-[var(--color-ink-muted)]">
-              {subtitle}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-[var(--color-ink-muted)]">
-            <span
-              className={`h-2 w-2 rounded-full ${isLive ? "animate-pulse-live" : ""}`}
-              style={{ background: isLive ? "var(--color-live)" : "var(--color-danger)" }}
-            />
-            {isLive ? "Live" : "Offline"}
-            <span className="mx-1">·</span>
-            Last updated {lastSyncLabel}
-            <button
-              onClick={() => window.location.reload()}
-              className="ml-2 rounded-md p-1.5 hover:bg-black/5"
-              aria-label="Refresh"
-            >
-              <RefreshCw className="h-4 w-4" strokeWidth={1.75} />
-            </button>
+        <div className="sticky top-0 z-30 mb-6 rounded-3xl border bg-[rgba(16,185,129,0.12)] px-4 py-4 shadow-sm backdrop-blur-xl sm:px-6 sm:py-5" style={{ borderColor: "rgba(16,185,129,0.35)" }}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="font-display text-xl sm:text-2xl md:text-3xl font-medium leading-tight">{title}</h1>
+              <p className="mt-0.5 text-xs sm:text-sm text-[var(--color-ink-muted)]">
+                {subtitle}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--color-ink-muted)]">
+              <span
+                className={`h-2 w-2 rounded-full ${isLive ? "animate-pulse-live" : ""}`}
+                style={{ background: isLive ? "var(--color-live)" : "var(--color-danger)" }}
+              />
+              {isLive ? "Live" : "Offline"}
+              <span className="mx-1">·</span>
+              Last updated {lastSyncLabel}
+              <button
+                onClick={() => window.location.reload()}
+                className="ml-2 rounded-md p-1.5 hover:bg-black/5"
+                aria-label="Refresh"
+              >
+                <RefreshCw className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            </div>
           </div>
         </div>
 

@@ -9,6 +9,7 @@ import {
   Download,
   Cpu,
   Settings,
+  Info,
   Wind,
   LogOut,
 } from "lucide-react";
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { label: "Data Export", icon: Download, href: "/export" },
   { label: "System Status", icon: Cpu, href: "/system" },
   { label: "Settings", icon: Settings, href: "/settings" },
+  { label: "About", icon: Info, href: "/about" },
 ];
 
 export function Sidebar({
@@ -82,7 +84,7 @@ export function Sidebar({
         </nav>
       </div>
 
-      <div>
+      <div className="mt-auto space-y-3">
         <div
           className="rounded-lg px-2 md:px-3 py-2 text-[12px] flex items-center md:block gap-2"
           style={{ background: "var(--color-sidebar-hover)" }}
@@ -110,7 +112,7 @@ export function Sidebar({
           onClick={handleSignOut}
           title="Log Out"
           aria-label="Log Out"
-          className="mt-3 flex w-full items-center justify-center md:justify-start gap-0 md:gap-3 rounded-md px-2 md:px-3 py-2 text-left text-sm transition-colors hover:bg-white/10"
+          className="mt-1 flex w-full items-center justify-center md:justify-start gap-0 md:gap-3 rounded-md px-2 md:px-3 py-2 text-left text-sm transition-colors hover:bg-white/10"
           style={{ color: "rgba(255,255,255,0.65)" }}
         >
           <LogOut className="h-4 w-4 shrink-0" strokeWidth={2} />

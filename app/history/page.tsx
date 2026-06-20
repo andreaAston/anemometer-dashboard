@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { PageShell } from "@/components/PageShell";
 import { HistoryChart } from "@/components/HistoryChart";
 import { useReadingsRange, type DateRangePreset } from "@/lib/useReadingsRange";
+import { formatTimestampWithYear, groupByYear } from "@/lib/date";
 
 const PRESETS: { value: DateRangePreset; label: string }[] = [
   { value: "24h", label: "Last 24 hours" },
@@ -15,15 +16,6 @@ const PRESETS: { value: DateRangePreset; label: string }[] = [
 
 const ROWS_PER_PAGE = 15;
 
-function formatTimestamp(iso: string) {
-  return new Date(iso).toLocaleString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 export default function HistoryPage() {
   const [preset, setPreset] = useState<DateRangePreset>("24h");
   const [page, setPage] = useState(0);
@@ -32,6 +24,7 @@ export default function HistoryPage() {
   const sorted = [...data].reverse();
   const totalPages = Math.max(1, Math.ceil(sorted.length / ROWS_PER_PAGE));
   const pageRows = sorted.slice(page * ROWS_PER_PAGE, (page + 1) * ROWS_PER_PAGE);
+  const groupedPageRows = groupByYear(pageRows);
 
   const handlePresetChange = (p: DateRangePreset) => {
     setPreset(p);
@@ -94,36 +87,47 @@ export default function HistoryPage() {
           </p>
         ) : (
           <>
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-[var(--color-ink-muted)]">
-                  <th className="pb-2 font-medium">Timestamp</th>
-                  <th className="pb-2 font-medium">Wind Speed</th>
-                  <th className="pb-2 font-medium">Voltage</th>
-                  <th className="pb-2 font-medium">Energy</th>
-                  <th className="pb-2 font-medium">Power State</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pageRows.map((r) => (
-                  <tr key={r.id} className="border-t" style={{ borderColor: "var(--color-border)" }}>
-                    <td className="py-2 text-[var(--color-ink-muted)]">
-                      {formatTimestamp(r.inserted_at)}
-                    </td>
-                    <td className="py-2 font-medium tabular-nums">
-                      {r.wind_speed_ms.toFixed(2)} m/s
-                    </td>
-                    <td className="py-2 tabular-nums text-[var(--color-ink-muted)]">
-                      {r.voltage_v.toFixed(2)} V
-                    </td>
-                    <td className="py-2 tabular-nums text-[var(--color-ink-muted)]">
-                      {r.energy_j.toFixed(1)} J
-                    </td>
-                    <td className="py-2 text-[var(--color-ink-muted)]">{r.pwr_state}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px] text-left text-xs sm:text-sm">
+                <thead>
+                  <tr className="text-[10px] sm:text-[11px] uppercase tracking-wide text-[var(--color-ink-muted)]">
+                    <th className="pb-2 font-medium whitespace-nowrap">Timestamp</th>
+                    <th className="pb-2 font-medium whitespace-nowrap">Wind Speed</th>
+                    <th className="pb-2 font-medium whitespace-nowrap">Voltage</th>
+                    <th className="pb-2 font-medium whitespace-nowrap">Energy</th>
+                    <th className="pb-2 font-medium whitespace-nowrap">Power State</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {groupedPageRows.map(({ year, items }) => (
+                    <Fragment key={year}>
+                      <tr className="border-t bg-[var(--color-surface)]">
+                        <td colSpan={5} className="py-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]">
+                          {year}
+                        </td>
+                      </tr>
+                      {items.map((r) => (
+                        <tr key={r.id} className="border-t" style={{ borderColor: "var(--color-border)" }}>
+                          <td className="py-2 text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
+                            {formatTimestampWithYear(r.inserted_at)}
+                          </td>
+                          <td className="py-2 font-medium tabular-nums text-xs sm:text-sm whitespace-nowrap">
+                            {r.wind_speed_ms.toFixed(2)} m/s
+                          </td>
+                          <td className="py-2 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
+                            {r.voltage_v.toFixed(2)} V
+                          </td>
+                          <td className="py-2 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
+                            {r.energy_j.toFixed(1)} J
+                          </td>
+                          <td className="py-2 text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">{r.pwr_state}</td>
+                        </tr>
+                      ))}
+                    </Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             {/* Pagination */}
             <div className="mt-4 flex items-center justify-between text-sm">
