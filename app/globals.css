@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* ════════════════════════════════════════════════════════════════
+   MUBAS Anemometer Dashboard — Design Tokens
+   Palette grounded in the subject: wind/sky teal as the primary
+   signal color, amber for energy/power states (echoes the
+   supercapacitor charge level), deep slate for instrumentation
+   chrome. Extends the proposal's teal direction deliberately
+   rather than reaching for a generic dark SaaS theme.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --color-bg: #f6f8f7;
+  --color-surface: #ffffff;
+  --color-sidebar: #0f2027;
+  --color-sidebar-hover: #18313a;
+
+  --color-ink: #0f1b1d;
+  --color-ink-muted: #5b6b6e;
+  --color-border: #e1e6e4;
+
+  --color-wind: #0d7d7d;
+  --color-wind-light: #e6f3f3;
+  --color-energy: #c2780f;
+  --color-energy-light: #fbf1de;
+  --color-live: #1d9a6c;
+  --color-danger: #c44545;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.animate-pulse-live {
+  animation: pulse-live 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-live { animation: none; }
+}

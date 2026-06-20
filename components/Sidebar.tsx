@@ -1,0 +1,100 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  Activity,
+  History,
+  Download,
+  Cpu,
+  Settings,
+  Wind,
+} from "lucide-react";
+
+const NAV_ITEMS = [
+  { label: "Dashboard", icon: LayoutDashboard, href: "/" },
+  { label: "Live Data", icon: Activity, href: "/live" },
+  { label: "History", icon: History, href: "/history" },
+  { label: "Data Export", icon: Download, href: "/export" },
+  { label: "System Status", icon: Cpu, href: "/system" },
+  { label: "Settings", icon: Settings, href: "/settings" },
+];
+
+export function Sidebar({
+  isLive,
+  lastSyncLabel,
+}: {
+  isLive: boolean;
+  lastSyncLabel: string;
+}) {
+  const pathname = usePathname();
+
+  return (
+    <aside
+      className="flex h-full w-16 md:w-60 shrink-0 flex-col justify-between px-2 md:px-4 py-6"
+      style={{ background: "var(--color-sidebar)" }}
+    >
+      <div>
+        <Link href="/" className="mb-8 flex items-center gap-2.5 px-2">
+          <div
+            className="flex h-9 w-9 items-center justify-center rounded-lg"
+            style={{ background: "var(--color-wind)" }}
+          >
+            <Wind className="h-5 w-5 text-white" strokeWidth={2.25} />
+          </div>
+          <div className="leading-tight hidden md:block">
+            <p className="font-display text-[15px] font-medium text-white">
+              MUBAS
+            </p>
+            <p className="text-[11px] tracking-wide text-white/50">
+              Anemometer
+            </p>
+          </div>
+        </Link>
+
+        <nav className="flex flex-col gap-0.5">
+          {NAV_ITEMS.map(({ label, icon: Icon, href }) => {
+            const active = pathname === href;
+            return (
+              <Link
+                key={label}
+                href={href}
+                className="flex items-center justify-center md:justify-start gap-0 md:gap-3 rounded-md px-2 md:px-3 py-2 text-left text-sm transition-colors"
+                style={{
+                  background: active ? "var(--color-wind)" : "transparent",
+                  color: active ? "#ffffff" : "rgba(255,255,255,0.65)",
+                }}
+              >
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={2} />
+                <span className="hidden md:inline ml-2">{label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div
+        className="rounded-lg px-2 md:px-3 py-2 text-[12px] flex items-center md:block gap-2"
+        style={{ background: "var(--color-sidebar-hover)" }}
+        title={`Status: ${isLive ? "System Online" : "Offline"} • Last sync: ${lastSyncLabel}`}
+      >
+        <div className="flex items-center gap-2 md:gap-1">
+          <span
+            className={`h-2 w-2 rounded-full ${isLive ? "animate-pulse-live" : ""}`}
+            style={{
+              background: isLive ? "var(--color-live)" : "var(--color-danger)",
+            }}
+          />
+          <span className="hidden md:inline text-white/80">
+            {isLive ? "System Online" : "Offline"}
+          </span>
+        </div>
+        <div className="hidden md:block mt-2 text-white/45">
+          <p>Power: Supercapacitor</p>
+          <p>Last sync: {lastSyncLabel}</p>
+        </div>
+      </div>
+    </aside>
+  );
+}
