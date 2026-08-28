@@ -1,13 +1,67 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+function requireEnv(name: string, value: string | undefined): string {
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
 
-// Matches the `readings` table created in Supabase SQL editor.
-// Field names mirror the ESP32 firmware's wifi_uploader.cpp JSON payload exactly —
-// keep both in sync if either side changes.
+  return value;
+}
+
+const LOCAL_URL = requireEnv(
+  "NEXT_PUBLIC_LOCAL_SUPABASE_URL",
+  process.env.NEXT_PUBLIC_LOCAL_SUPABASE_URL
+);
+const LOCAL_ANON_KEY = requireEnv(
+  "NEXT_PUBLIC_LOCAL_SUPABASE_ANON_KEY",
+  process.env.NEXT_PUBLIC_LOCAL_SUPABASE_ANON_KEY
+);
+const CLOUD_URL = requireEnv(
+  "NEXT_PUBLIC_SUPABASE_URL",
+  process.env.NEXT_PUBLIC_SUPABASE_URL
+);
+const CLOUD_ANON_KEY = requireEnv(
+  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+);
+
+async function detectLocalSupabase(): Promise<boolean> {
+  try {
+    const response = await fetch(`${LOCAL_URL}/auth/v1/health`, {
+      method: "GET",
+      headers: {
+        apikey: LOCAL_ANON_KEY,
+      },
+      signal: AbortSignal.timeout(2000),
+    });
+
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+// Start with cloud so imports can use the client before the local probe completes.
+let supabase = createClient(CLOUD_URL, CLOUD_ANON_KEY);
+export let isLocal = false;
+
+export const supabaseReady = (async () => {
+  if (await detectLocalSupabase()) {
+    supabase = createClient(LOCAL_URL, LOCAL_ANON_KEY);
+    isLocal = true;
+    console.log("Supabase mode: LOCAL");
+  } else {
+    console.log("Supabase mode: CLOUD");
+  }
+})();
+
+export { supabase };
+
+// ============================================================
+// TYPES (unchanged)
+// ============================================================
+
 export type Reading = {
   id: number;
   timestamp: string;
@@ -20,10 +74,6 @@ export type Reading = {
   inserted_at: string;
 };
 
-// Matches the `device_config` table (scripts/create-device-config.sql).
-// Single-row table (id always = 1) read by the ESP32 on each wake cycle
-// when WiFi is available, letting calibration be updated remotely
-// without re-flashing firmware.
 export type DeviceConfig = {
   id: number;
   wind_cal_factor: number;

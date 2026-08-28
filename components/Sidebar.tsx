@@ -14,6 +14,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { signOut } from "@/lib/useAuth";
+import { SyncStatus } from "@/components/SyncStatus";
 
 const NAV_ITEMS = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/" },
@@ -85,6 +86,7 @@ export function Sidebar({
       </div>
 
       <div className="mt-auto space-y-3">
+        <SyncStatus />
         <div
           className="rounded-lg px-2 md:px-3 py-2 text-[12px] flex items-center md:block gap-2"
           style={{ background: "var(--color-sidebar-hover)" }}

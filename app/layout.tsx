@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
+import { AutoSync } from "@/components/AutoSync";
 import HideSingleLetterBadges from "../components/HideSingleLetterBadges";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({
     <html lang="en" className={`${fraunces.variable} ${inter.variable} h-full`}>
       <body className="min-h-full font-[family-name:var(--font-body)] antialiased">
         {children}
+        <AutoSync />
         <HideSingleLetterBadges />
       </body>
     </html>

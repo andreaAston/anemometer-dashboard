@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Wind } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { supabase, supabaseReady } from "@/lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,6 +17,7 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
 
+    await supabaseReady;
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email,
       password,
