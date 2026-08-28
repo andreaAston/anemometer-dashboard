@@ -43,16 +43,16 @@ export function Sidebar({
 
   return (
     <aside
-      className="flex h-full w-16 md:w-60 shrink-0 flex-col gap-3 px-2 md:px-4 py-6"
+      className="flex h-full w-16 md:w-60 shrink-0 flex-col gap-1 overflow-hidden px-1.5 md:px-3 py-2"
       style={{ background: "var(--color-sidebar)" }}
     >
       <div>
-        <Link href="/" className="mb-8 flex items-center gap-2.5 px-2">
+        <Link href="/" className="mb-3 flex items-center gap-2 px-2">
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-lg"
+            className="flex h-8 w-8 items-center justify-center rounded-lg"
             style={{ background: "var(--color-wind)" }}
           >
-            <Wind className="h-5 w-5 text-white" strokeWidth={2.25} />
+            <Wind className="h-4 w-4 text-white" strokeWidth={2.25} />
           </div>
           <div className="leading-tight hidden md:block">
             <p className="font-display text-[15px] font-medium text-white">
@@ -71,7 +71,7 @@ export function Sidebar({
               <Link
                 key={label}
                 href={href}
-                className="flex items-center justify-center md:justify-start gap-0 md:gap-3 rounded-md px-2 md:px-3 py-2 text-left text-sm transition-colors"
+                className="flex items-center justify-center md:justify-start gap-0 md:gap-3 rounded-md px-2 md:px-3 py-1.5 text-left text-sm transition-colors"
                 style={{
                   background: active ? "var(--color-wind)" : "transparent",
                   color: active ? "#ffffff" : "rgba(255,255,255,0.65)",
@@ -85,7 +85,7 @@ export function Sidebar({
         </nav>
       </div>
 
-      <div className="mt-auto space-y-3">
+      <div className="mt-auto space-y-1">
         <SyncStatus />
         <div
           className="rounded-lg px-2 md:px-3 py-2 text-[12px] flex items-center md:block gap-2"

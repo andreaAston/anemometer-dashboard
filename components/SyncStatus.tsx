@@ -33,11 +33,11 @@ export function SyncStatus() {
 
   return (
     <div
-      className="rounded-lg px-2 md:px-3 py-2 text-[12px]"
+      className="rounded-lg px-1 md:px-2 py-1 text-[11px]"
       style={{ background: "var(--color-sidebar-hover)" }}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-white/80">
+      <div className="flex items-center justify-center md:justify-between gap-2">
+        <span className="hidden md:inline text-white/80">
           Data: {localMode ? "LOCAL" : "CLOUD"}
         </span>
         <span
@@ -48,15 +48,17 @@ export function SyncStatus() {
           aria-hidden="true"
         />
       </div>
-      <p className="mt-1 text-white/45">{syncStatus}</p>
+      <p className="hidden md:block truncate text-white/45">{syncStatus}</p>
       <button
         type="button"
         onClick={handleSync}
         disabled={syncing}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-md px-2 py-1.5 text-white/80 transition-colors hover:bg-white/10 disabled:cursor-wait disabled:opacity-60"
+        title={syncing ? "Syncing" : "Sync Now"}
+        aria-label={syncing ? "Syncing" : "Sync Now"}
+        className="mt-1 flex w-full items-center justify-center gap-2 rounded-md px-1 md:px-2 py-0.5 text-white/80 transition-colors hover:bg-white/10 disabled:cursor-wait disabled:opacity-60"
       >
         <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-        <span>{syncing ? "Syncing..." : "Sync Now"}</span>
+        <span className="hidden md:inline">{syncing ? "Syncing..." : "Sync Now"}</span>
       </button>
     </div>
   );
