@@ -17,14 +17,6 @@ const LOCAL_ANON_KEY = requireEnv(
   "NEXT_PUBLIC_LOCAL_SUPABASE_ANON_KEY",
   process.env.NEXT_PUBLIC_LOCAL_SUPABASE_ANON_KEY
 );
-const CLOUD_URL = requireEnv(
-  "NEXT_PUBLIC_SUPABASE_URL",
-  process.env.NEXT_PUBLIC_SUPABASE_URL
-);
-const CLOUD_ANON_KEY = requireEnv(
-  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
 
 async function detectLocalSupabase(): Promise<boolean> {
   try {
@@ -42,25 +34,20 @@ async function detectLocalSupabase(): Promise<boolean> {
   }
 }
 
-// Start with cloud so imports can use the client before the local probe completes.
-let supabase = createClient(CLOUD_URL, CLOUD_ANON_KEY);
+export const supabase = createClient(LOCAL_URL, LOCAL_ANON_KEY);
 export let isLocal = false;
 
-export const supabaseReady = (async () => {
-  if (await detectLocalSupabase()) {
-    supabase = createClient(LOCAL_URL, LOCAL_ANON_KEY);
-    isLocal = true;
-    console.log("Supabase mode: LOCAL");
-  } else {
-    console.log("Supabase mode: CLOUD");
+export async function refreshLocalConnection(): Promise<boolean> {
+  isLocal = await detectLocalSupabase();
+  return isLocal;
+}
+
+export const supabaseReady = refreshLocalConnection().then((connected) => {
+  if (!connected) {
+    console.warn("Local Supabase is unavailable; cloud fallback is disabled.");
   }
-})();
-
-export { supabase };
-
-// ============================================================
-// TYPES (unchanged)
-// ============================================================
+  return connected;
+});
 
 export type Reading = {
   id: number;

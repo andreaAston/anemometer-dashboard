@@ -5,17 +5,21 @@ Next.js dashboard for the self-powered, energy-aware data logging anemometer
 
 ## Setup
 
-```bash
+```powershell
 npm install
-cp .env.local.example .env.local
+Copy-Item .env.local.example .env.local
 ```
 
-Edit `.env.local` with your real Supabase project URL and anon key
-(Supabase dashboard -> Settings -> API):
+Configure `.env.local` with the local Docker Supabase credentials and the
+cloud project credentials. This local stack publishes its API on port `8000`;
+use its `ANON_KEY` from `C:\Users\ASTON\supabase\docker\.env`. Get the cloud
+project URL and anon key from Supabase Project Settings -> API.
 
 ```
+NEXT_PUBLIC_LOCAL_SUPABASE_URL=http://localhost:8000
+NEXT_PUBLIC_LOCAL_SUPABASE_ANON_KEY=your-local-anon-key
 NEXT_PUBLIC_SUPABASE_URL=https://yourproject.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-cloud-anon-key
 ```
 
 ```bash
@@ -24,11 +28,16 @@ npm run dev
 
 Open http://localhost:3000
 
+The dashboard always reads from local Supabase. If local Supabase is unavailable,
+the dashboard reports an error instead of silently switching to cloud.
+
 ## IMPORTANT — Row Level Security
 
-Supabase enables RLS by default, which blocks all access until policies are
-added. Run this once in the Supabase SQL Editor or the dashboard will show
-no data even with correct credentials:
+Supabase enables RLS by default. Configure read/insert policies on both the
+local `readings` table and the cloud `readings` table so the device, dashboard,
+and sync worker can access the rows. Apply an appropriately restricted policy
+in each Supabase SQL Editor. For a development setup, the following policies
+allow anonymous reads and inserts:
 
 ```sql
 alter table readings enable row level security;
@@ -39,6 +48,9 @@ on readings for select to anon using (true);
 create policy "Allow public insert access"
 on readings for insert to anon with check (true);
 ```
+
+These open anonymous policies are suitable only for a trusted development
+network; use stricter policies before exposing either project publicly.
 
 ## Remote Calibration Setup
 
@@ -69,23 +81,50 @@ the "Live" status on the dashboard.
 
 ```
 ESP32 (wifi_uploader.cpp)
-  -> HTTP POST -> Supabase `readings` table
-  -> dashboard polls every 30s via lib/useReadings.ts (home page)
-  -> lib/useReadingsRange.ts powers History and Export (custom date ranges)
+  -> HTTP POST -> local Supabase `readings` table
+  -> dashboard reads local data
+  -> local sync worker copies new readings to cloud every 60 seconds
 ```
 
-JSON keys posted by the firmware must match the `Reading` type in
-`lib/supabase.ts` exactly: `timestamp`, `wind_speed_ms`, `wind_speed_kmh`,
-`voltage_v`, `energy_j`, `ldo_ok`, `pwr_state`.
+Point the firmware at the local Supabase REST endpoint, using the computer's
+LAN IP address (not `localhost`) so the ESP32 can reach it:
+`http://<computer-lan-ip>:8000/rest/v1/readings`. Keep the cloud URL out of the
+device uploader; the local sync worker is the only component that writes
+readings to cloud. The firmware JSON keys must match the `Reading` type in
+`lib/supabase.ts`: `timestamp`, `wind_speed_ms`, `wind_speed_kmh`, `voltage_v`,
+`energy_j`, `ldo_ok`, and `pwr_state`.
 
-## Deploy to Vercel
+The current firmware README says failed WiFi uploads remain on the SD card but
+are not replayed automatically. Such readings never reach the local database,
+so the sync worker cannot copy them to cloud until firmware-side replay is
+implemented. Use an ISO-8601 timestamp; an invalid RTC marker such as `RTC_ERR`
+cannot be inserted into a timestamp column.
 
-```bash
-vercel
+The three-capacitor bank is rated for 7.5 V total, but the charging circuit
+clamps it near 6.2 V. The dashboard gauge and demo data use the approximate
+clamp as the operational upper voltage, not the capacitor rating.
+
+## Run locally from VS Code
+
+Keep your existing local Supabase stack running on port `8000`. Start the
+dashboard in one VS Code terminal:
+
+```powershell
+npm run dev
 ```
 
-Add the same two environment variables in Vercel project settings
-(Settings -> Environment Variables) before deploying.
+Start the sync worker in a second VS Code terminal:
+
+```powershell
+npm run sync:worker
+```
+
+Open http://localhost:3000. The worker runs independently of the browser,
+checks for new rows every 60 seconds, and retries after network failures. Keep
+its terminal open while you want synchronization to run. The dashboard and
+worker both use `http://localhost:8000` for local Supabase. Cloud sync requires
+the cloud anon key and suitable cloud RLS policies in `.env.local`. Never use a
+`service_role` key in a `NEXT_PUBLIC_*` variable.
 
 ## Structure
 
@@ -116,6 +155,7 @@ lib/
   useDeviceConfig.ts          Read/write device_config (calibration)
   csvExport.ts               CSV generation + download trigger
 scripts/
+  sync-worker.mjs          Local-to-cloud sync worker
   seed-demo-data.sql        Demo data generator for previewing
   create-device-config.sql   Sets up remote calibration table
 ```

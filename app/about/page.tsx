@@ -1,6 +1,7 @@
 "use client";
 
 import { PageShell } from "@/components/PageShell";
+import { SUPERCAPACITOR_BANK } from "@/lib/power";
 
 export default function AboutPage() {
   return (
@@ -38,7 +39,14 @@ export default function AboutPage() {
           <h2 className="font-display text-lg font-semibold">How It Works</h2>
           <ol className="mt-3 space-y-2 text-sm leading-6 text-[var(--color-ink-muted)] list-decimal pl-5">
             <li>Wind rotates the cup anemometer, coupled to a small DC generator.</li>
-            <li>Generated power is rectified, boosted, and stored in a 5F supercapacitor bank.</li>
+            <li>
+              Generated power is rectified, boosted, and stored in{" "}
+              {SUPERCAPACITOR_BANK.count} {SUPERCAPACITOR_BANK.capacitancePerCapacitorF} F /{" "}
+              {SUPERCAPACITOR_BANK.voltageRatingPerCapacitorV} V supercapacitors in series
+              (about {SUPERCAPACITOR_BANK.equivalentCapacitanceF.toFixed(2)} F, rated{" "}
+              {SUPERCAPACITOR_BANK.ratedVoltageV.toFixed(1)} V total; charge clamped near{" "}
+              {SUPERCAPACITOR_BANK.voltageClampApproxV.toFixed(1)} V).
+            </li>
             <li>The ESP32 wakes on a schedule that adapts to available energy — shorter sleep when power is abundant, longer sleep when scarce.</li>
             <li>Wind speed is measured via Hall-effect pulse counting, timestamped with a DS3231 RTC, and logged to a microSD card.</li>
             <li>When power allows, data uploads via WiFi to this dashboard, backed by Supabase.</li>
@@ -54,7 +62,12 @@ export default function AboutPage() {
             <div>
               <p className="text-sm font-medium">Hardware</p>
               <p className="mt-2 text-sm leading-6 text-[var(--color-ink-muted)]">
-                ESP32, A3144 Hall effect sensor, DS3231 RTC, MT3608 boost converter, 5F/5V supercapacitor bank, microSD card module.
+                ESP32, A3144 Hall effect sensor, DS3231 RTC, MT3608 boost converter,{" "}
+                {SUPERCAPACITOR_BANK.count} × {SUPERCAPACITOR_BANK.capacitancePerCapacitorF} F /{" "}
+                {SUPERCAPACITOR_BANK.voltageRatingPerCapacitorV} V supercapacitors in series
+                ({SUPERCAPACITOR_BANK.equivalentCapacitanceF.toFixed(2)} F,{" "}
+                {SUPERCAPACITOR_BANK.ratedVoltageV.toFixed(1)} V rated, clamped near{" "}
+                {SUPERCAPACITOR_BANK.voltageClampApproxV.toFixed(1)} V), microSD card module.
               </p>
             </div>
             <div>

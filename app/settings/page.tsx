@@ -3,6 +3,7 @@
 import { Info } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { CalibrationCard } from "@/components/CalibrationCard";
+import { POWER_TIERS, SUPERCAPACITOR_BANK } from "@/lib/power";
 
 function ConfigRow({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
@@ -58,16 +59,38 @@ export default function SettingsPage() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <ConfigGroup title="Power Thresholds">
-          <ConfigRow label="Full" value="> 4.5 V" note="30s sleep · WiFi on" />
-          <ConfigRow label="High" value="4.0 – 4.5 V" note="60s sleep · WiFi on" />
-          <ConfigRow label="Moderate" value="3.5 – 4.0 V" note="120s sleep · WiFi off" />
-          <ConfigRow label="Low" value="3.0 – 3.5 V" note="300s sleep · WiFi off" />
-          <ConfigRow label="Critical" value="≤ 3.0 V" note="600s sleep · WiFi off" />
+          {POWER_TIERS.map((tier) => (
+            <ConfigRow
+              key={tier.state}
+              label={tier.state}
+              value={tier.range}
+              note={`${tier.transition} · ${tier.sleep} sleep · logging ${tier.logging.toLowerCase()}`}
+            />
+          ))}
         </ConfigGroup>
 
         <ConfigGroup title="Supercapacitor Bank">
-          <ConfigRow label="Capacitance" value="5.0 F" note="2× 10F/2.5V in series" />
-          <ConfigRow label="Cutoff voltage" value="3.0 V" note="Below this, no usable energy" />
+          <ConfigRow
+            label="Equivalent capacitance"
+            value={`${SUPERCAPACITOR_BANK.equivalentCapacitanceF.toFixed(2)} F`}
+            note={`${SUPERCAPACITOR_BANK.count} × ${SUPERCAPACITOR_BANK.capacitancePerCapacitorF} F / ${SUPERCAPACITOR_BANK.voltageRatingPerCapacitorV} V in series`}
+          />
+          <ConfigRow
+            label="Rated bank voltage"
+            value={`${SUPERCAPACITOR_BANK.ratedVoltageV.toFixed(1)} V`}
+            note="Three 2.5 V capacitors in series"
+          />
+          <ConfigRow
+            label="Charge clamp (approx.)"
+            value={`~${SUPERCAPACITOR_BANK.voltageClampApproxV.toFixed(1)} V`}
+            note="Circuit limits charging below the bank rating"
+          />
+          <ConfigRow label="Logging pause" value="< 4.0 V" note="Resumes at 4.1 V" />
+          <ConfigRow
+            label="Sample abort cutoff"
+            value={`< ${SUPERCAPACITOR_BANK.sampleAbortBelowV.toFixed(1)} V`}
+            note="Aborts the current sample"
+          />
           <ConfigRow label="LDO dropout warning" value="4.5 V" note="AMS1117-3.3 needs ~1.2V headroom" />
         </ConfigGroup>
 

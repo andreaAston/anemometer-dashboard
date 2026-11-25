@@ -1,9 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
-import { isLocal, supabase, supabaseReady } from "@/lib/supabase";
-import type { Reading } from "@/lib/supabase";
+import {
+  refreshLocalConnection,
+  supabase,
+  supabaseReady,
+} from "@/lib/supabase";
+import { syncReadings } from "@/lib/sync-core.mjs";
 
 function requireEnv(name: string, value: string | undefined): string {
-
   if (!value) {
     throw new Error(`Missing required environment variable: ${name}`);
   }
@@ -19,58 +22,17 @@ const cloudSupabase = createClient(
   )
 );
 
-const SYNC_COLUMNS =
-  "timestamp,wind_speed_ms,wind_speed_kmh,voltage_v,energy_j,ldo_ok,pwr_state,inserted_at";
-
-// Copy local readings into cloud Supabase without rewriting existing rows.
 export async function triggerSync(): Promise<string> {
   try {
     await supabaseReady;
 
-    if (!isLocal) {
-      const result = "Sync skipped: local Supabase is not connected";
-      console.log("Sync result:", result);
-      return result;
+    if (!(await refreshLocalConnection())) {
+      throw new Error("Local Supabase is unavailable; cloud sync was not attempted.");
     }
 
-    const { data: readings, error: localError } = await supabase
-      .from("readings")
-      .select(SYNC_COLUMNS);
-
-    if (localError) {
-      throw new Error(`Local read failed: ${localError.message}`);
-    }
-
-    const localReadings = (readings ?? []) as Omit<Reading, "id">[];
-
-    const { data: existingRows, error: cloudReadError } = await cloudSupabase
-      .from("readings")
-      .select("inserted_at");
-
-    if (cloudReadError) {
-      throw new Error(`Cloud read failed: ${cloudReadError.message}`);
-    }
-
-    const existingTimestamps = new Set(
-      (existingRows ?? []).map((row) => row.inserted_at)
-    );
-    const readingsToSync = localReadings.filter(
-      (reading) => !existingTimestamps.has(reading.inserted_at)
-    );
-
-    if (readingsToSync.length > 0) {
-      const { error: cloudError } = await cloudSupabase
-        .from("readings")
-        .insert(readingsToSync);
-
-      if (cloudError) {
-        throw new Error(`Cloud write failed: ${cloudError.message}`);
-      }
-    }
-
-    const result = `Synced ${readingsToSync.length} new reading(s)`;
+    const syncedCount = await syncReadings(supabase, cloudSupabase);
+    const result = `Synced ${syncedCount} new reading(s)`;
     console.log("Sync result:", result);
-
     return result;
   } catch (error) {
     console.error("Supabase sync failed:", error);

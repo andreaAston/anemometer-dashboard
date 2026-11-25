@@ -4,15 +4,7 @@ import { PageShell } from "@/components/PageShell";
 import { SystemStatusPanel } from "@/components/SystemStatusPanel";
 import { useReadings } from "@/lib/useReadings";
 import { Battery, AlertTriangle } from "lucide-react";
-
-// Mirrors Table 5.3-4 in the proposal (Control and Energy Aware subsystem)
-const SLEEP_TIERS = [
-  { state: "FULL", range: "> 4.5V", sleep: "30 sec", sd: true, wifi: true },
-  { state: "HIGH", range: "4.0 – 4.5V", sleep: "60 sec", sd: true, wifi: true },
-  { state: "MODERATE", range: "3.5 – 4.0V", sleep: "120 sec", sd: true, wifi: false },
-  { state: "LOW", range: "3.0 – 3.5V", sleep: "300 sec", sd: true, wifi: false },
-  { state: "CRITICAL", range: "≤ 3.0V", sleep: "600 sec", sd: true, wifi: false },
-];
+import { POWER_TIERS, SUPERCAPACITOR_BANK } from "@/lib/power";
 
 export default function SystemStatusPage() {
   const { latest, isLive, history } = useReadings();
@@ -21,7 +13,7 @@ export default function SystemStatusPage() {
   const ldoWarningPct =
     history.length > 0 ? Math.round((ldoWarnings / history.length) * 100) : 0;
 
-  const stateCounts = SLEEP_TIERS.map((tier) => ({
+  const stateCounts = POWER_TIERS.map((tier) => ({
     ...tier,
     count: history.filter((r) => r.pwr_state === tier.state).length,
   }));
@@ -81,21 +73,22 @@ export default function SystemStatusPage() {
             <p className="text-sm font-medium">Adaptive Deep-Sleep Schedule</p>
           </div>
           <p className="mb-4 text-xs text-[var(--color-ink-muted)]">
-            Sleep duration and WiFi availability adjust automatically based on supercap
-            voltage — fewer wake cycles when energy is scarce, more frequent logging when
-            harvesting is abundant.
+            Rated {SUPERCAPACITOR_BANK.ratedVoltageV.toFixed(1)} V · clamp ~
+            {SUPERCAPACITOR_BANK.voltageClampApproxV.toFixed(1)} V · pause {"<"}4.0 /
+            resume 4.1 V · sample cutoff{" "}
+            {SUPERCAPACITOR_BANK.sampleAbortBelowV.toFixed(1)} V
           </p>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-xs sm:text-sm">
+            <table className="w-full min-w-[640px] text-left text-xs sm:text-sm">
               <thead>
                 <tr className="text-[10px] sm:text-[11px] uppercase tracking-wide text-[var(--color-ink-muted)]">
-                  <th className="pb-2 font-medium whitespace-nowrap">State</th>
-                  <th className="pb-2 font-medium whitespace-nowrap">Voltage</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">Tier</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">Range</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">Transition (V)</th>
                   <th className="pb-2 font-medium whitespace-nowrap">Sleep</th>
-                  <th className="pb-2 font-medium whitespace-nowrap">SD Log</th>
-                  <th className="pb-2 font-medium whitespace-nowrap">WiFi</th>
-                  <th className="pb-2 font-medium whitespace-nowrap">Occurrences</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">Log</th>
+                  <th className="pb-2 font-medium whitespace-nowrap">Count</th>
                 </tr>
               </thead>
               <tbody>
@@ -103,21 +96,9 @@ export default function SystemStatusPage() {
                   <tr key={tier.state} className="border-t" style={{ borderColor: "var(--color-border)" }}>
                     <td className="py-2.5 font-medium text-xs sm:text-sm whitespace-nowrap">{tier.state}</td>
                     <td className="py-2.5 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">{tier.range}</td>
+                    <td className="py-2.5 text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">{tier.compactTransition}</td>
                     <td className="py-2.5 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">{tier.sleep}</td>
-                    <td className="py-2.5">
-                      <span
-                        className="inline-block h-1.5 w-1.5 rounded-full"
-                        style={{ background: "var(--color-live)" }}
-                      />
-                    </td>
-                    <td className="py-2.5">
-                      <span
-                        className="inline-block h-1.5 w-1.5 rounded-full"
-                        style={{
-                          background: tier.wifi ? "var(--color-live)" : "var(--color-border)",
-                        }}
-                      />
-                    </td>
+                    <td className="py-2.5 text-xs sm:text-sm">{tier.logging}</td>
                     <td className="py-2.5 tabular-nums text-xs sm:text-sm">{tier.count}</td>
                   </tr>
                 ))}

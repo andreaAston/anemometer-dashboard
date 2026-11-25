@@ -1,15 +1,8 @@
 "use client";
 
-import { Battery, HardDrive, Wifi, WifiOff, CloudUpload, Zap } from "lucide-react";
+import { Battery, HardDrive, Wifi, CloudUpload, Zap } from "lucide-react";
 import type { Reading } from "@/lib/supabase";
-
-// Maps the firmware's PowerState (power_manager.h) to a 0-100% charge estimate
-// for display purposes. Voltage range is 3.0V (cutoff) to 5.0V (full) per the
-// supercapacitor bank spec in the proposal (Section 5.3.1.2).
-function voltageToPercent(voltage: number): number {
-  const pct = ((voltage - 3.0) / (5.0 - 3.0)) * 100;
-  return Math.min(100, Math.max(0, Math.round(pct)));
-}
+import { voltageToOperatingRangePercent } from "@/lib/power";
 
 const PWR_STATE_LABEL: Record<Reading["pwr_state"], string> = {
   FULL: "Full",
@@ -55,8 +48,9 @@ export function SystemStatusPanel({
   isLive: boolean;
   entryCount: number;
 }) {
-  const charge = latest ? voltageToPercent(latest.voltage_v) : 0;
-  const wifiOk = latest?.pwr_state === "FULL" || latest?.pwr_state === "HIGH";
+  const voltageRangePercent = latest
+    ? voltageToOperatingRangePercent(latest.voltage_v)
+    : 0;
 
   return (
     <div
@@ -76,10 +70,10 @@ export function SystemStatusPanel({
           <div className="mb-1.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5 text-sm text-[var(--color-ink-muted)]">
               <Battery className="h-4 w-4" strokeWidth={1.75} />
-              Capacitor Charge
+              Voltage Range
             </div>
             <span className="text-sm font-medium">
-              {charge}%{" "}
+              {voltageRangePercent}%{" "}
               <span className="text-[var(--color-ink-muted)]">
                 ({latest ? latest.voltage_v.toFixed(2) : "—"}V ·{" "}
                 {latest ? PWR_STATE_LABEL[latest.pwr_state] : "—"})
@@ -93,11 +87,17 @@ export function SystemStatusPanel({
             <div
               className="h-full rounded-full transition-all"
               style={{
-                width: `${charge}%`,
-                background: charge > 35 ? "var(--color-live)" : "var(--color-danger)",
+                width: `${voltageRangePercent}%`,
+                background:
+                  voltageRangePercent > 35
+                    ? "var(--color-live)"
+                    : "var(--color-danger)",
               }}
             />
           </div>
+          <p className="mt-1 text-[10px] text-[var(--color-ink-muted)]">
+            3.8 V sample cutoff to approx. 6.2 V charge clamp
+          </p>
         </div>
         <StatusRow
           icon={HardDrive}
@@ -105,10 +105,10 @@ export function SystemStatusPanel({
           value={`${entryCount} entries`}
         />
         <StatusRow
-          icon={wifiOk ? Wifi : WifiOff}
-          label="WiFi Connection"
-          value={wifiOk ? "Connected" : "Power-saving"}
-          valueColor={wifiOk ? "var(--color-live)" : "var(--color-energy)"}
+          icon={Wifi}
+          label="WiFi Upload"
+          value="Best effort per wake"
+          valueColor="var(--color-energy)"
         />
         <StatusRow
           icon={CloudUpload}

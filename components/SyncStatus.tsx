@@ -1,35 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
-import { isLocal, supabaseReady } from "@/lib/supabase";
-import { triggerSync } from "@/lib/sync";
+import { CloudUpload } from "lucide-react";
+import {
+  isLocal,
+  refreshLocalConnection,
+  supabaseReady,
+} from "@/lib/supabase";
 
 export function SyncStatus() {
   const [localMode, setLocalMode] = useState(isLocal);
-  const [syncing, setSyncing] = useState(false);
-  const [syncStatus, setSyncStatus] = useState("Not synced yet");
 
   useEffect(() => {
-    supabaseReady.then(() => setLocalMode(isLocal));
+    let active = true;
+    const checkConnection = async () => {
+      const connected = await refreshLocalConnection();
+      if (active) {
+        setLocalMode(connected);
+      }
+    };
+
+    void supabaseReady.then(checkConnection);
+    const intervalId = window.setInterval(checkConnection, 30_000);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
   }, []);
-
-  const handleSync = async () => {
-    setSyncing(true);
-    setSyncStatus("Syncing...");
-
-    try {
-      await triggerSync();
-      setSyncStatus(`Synced at ${new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      })}`);
-    } catch {
-      setSyncStatus("Sync failed");
-    } finally {
-      setSyncing(false);
-    }
-  };
 
   return (
     <div
@@ -38,28 +36,20 @@ export function SyncStatus() {
     >
       <div className="flex items-center justify-center md:justify-between gap-2">
         <span className="hidden md:inline text-white/80">
-          Data: {localMode ? "LOCAL" : "CLOUD"}
+          Data: {localMode ? "LOCAL" : "LOCAL OFFLINE"}
         </span>
         <span
           className={`h-2 w-2 rounded-full ${localMode ? "animate-pulse-live" : ""}`}
           style={{
-            background: localMode ? "var(--color-live)" : "var(--color-energy)",
+            background: localMode ? "var(--color-live)" : "var(--color-danger)",
           }}
           aria-hidden="true"
         />
       </div>
-      <p className="hidden md:block truncate text-white/45">{syncStatus}</p>
-      <button
-        type="button"
-        onClick={handleSync}
-        disabled={syncing}
-        title={syncing ? "Syncing" : "Sync Now"}
-        aria-label={syncing ? "Syncing" : "Sync Now"}
-        className="mt-1 flex w-full items-center justify-center gap-2 rounded-md px-1 md:px-2 py-0.5 text-white/80 transition-colors hover:bg-white/10 disabled:cursor-wait disabled:opacity-60"
-      >
-        <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-        <span className="hidden md:inline">{syncing ? "Syncing..." : "Sync Now"}</span>
-      </button>
+      <p className="hidden md:flex items-center gap-1 truncate text-white/45">
+        <CloudUpload className="h-3 w-3 shrink-0" />
+        Sync worker runs in a terminal
+      </p>
     </div>
   );
 }
