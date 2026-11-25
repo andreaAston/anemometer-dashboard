@@ -8,6 +8,10 @@ export const SUPERCAPACITOR_BANK = {
   sampleAbortBelowV: 3.8,
 } as const;
 
+export function storedEnergyJ(voltageV: number): number {
+  return 0.5 * SUPERCAPACITOR_BANK.equivalentCapacitanceF * voltageV ** 2;
+}
+
 export const POWER_TIERS = [
   {
     state: "FULL",

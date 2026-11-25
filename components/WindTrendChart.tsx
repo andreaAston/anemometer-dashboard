@@ -24,14 +24,14 @@ export function WindTrendChart({ data }: { data: Reading[] }) {
 
   if (chartData.length === 0) {
     return (
-      <div className="flex h-[220px] items-center justify-center text-sm text-[var(--color-ink-muted)]">
+      <div className="flex h-[180px] items-center justify-center text-sm text-[var(--color-ink-muted)]">
         No readings in the last 24 hours yet.
       </div>
     );
   }
 
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ResponsiveContainer width="100%" height={180}>
       <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
         <defs>
           <linearGradient id="windFill" x1="0" y1="0" x2="0" y2="1">

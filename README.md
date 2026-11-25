@@ -104,6 +104,12 @@ The three-capacitor bank is rated for 7.5 V total, but the charging circuit
 clamps it near 6.2 V. The dashboard gauge and demo data use the approximate
 clamp as the operational upper voltage, not the capacitor rating.
 
+Displayed stored energy is calculated from bank voltage using
+`E = 1/2 × C × V²` and the three 10 F capacitors in series
+(`C = 10/3 F`). This keeps dashboard tables and CSV exports aligned with the
+current bank configuration rather than relying on a firmware-provided energy
+value.
+
 ## Run locally from VS Code
 
 Keep your existing local Supabase stack running on port `8000`. Start the

@@ -21,7 +21,7 @@ select
   round(wind_speed_ms::numeric, 3)                                      as wind_speed_ms,
   round((wind_speed_ms * 3.6)::numeric, 2)                              as wind_speed_kmh,
   round(voltage_v::numeric, 3)                                          as voltage_v,
-  round(energy_j::numeric, 1)                                           as energy_j,
+  round((0.5 * (10.0 / 3.0) * power(voltage_v, 2))::numeric, 1)         as energy_j,
   voltage_v > 4.5                                                       as ldo_ok,
   case
     when voltage_v > 6.1 then 'FULL'
@@ -37,8 +37,7 @@ from (
     1.5 + 2.5 * sin(extract(hour from ts) / 24.0 * pi() * 2) ^ 2
       + random() * 0.8 as wind_speed_ms,
     least(6.2, 4.9 + sin(extract(epoch from ts) / 3000.0) * 1.1
-      + random() * 0.2) as voltage_v,
-    25 + random() * 15 as energy_j
+      + random() * 0.2) as voltage_v
   from generate_series(
     now() - interval '24 hours',
     now(),

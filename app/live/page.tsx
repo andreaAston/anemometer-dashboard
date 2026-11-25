@@ -5,6 +5,7 @@ import { PageShell } from "@/components/PageShell";
 import { WindGauge } from "@/components/WindGauge";
 import { useReadings } from "@/lib/useReadings";
 import { formatTimeWithYear, groupByYear } from "@/lib/date";
+import { storedEnergyJ } from "@/lib/power";
 
 export default function LiveDataPage() {
   const { latest, history } = useReadings();
@@ -40,9 +41,9 @@ export default function LiveDataPage() {
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-wide text-[var(--color-ink-muted)]">
-                  Energy
+                  Stored Energy
                 </p>
-                <p className="font-medium tabular-nums">{latest.energy_j.toFixed(1)} J</p>
+                <p className="font-medium tabular-nums">{storedEnergyJ(latest.voltage_v).toFixed(1)} J</p>
               </div>
               <div>
                 <p className="text-[11px] uppercase tracking-wide text-[var(--color-ink-muted)]">
@@ -90,7 +91,7 @@ export default function LiveDataPage() {
                       <th className="pb-2 font-medium whitespace-nowrap">Time</th>
                       <th className="pb-2 font-medium whitespace-nowrap">Wind Speed</th>
                       <th className="pb-2 font-medium whitespace-nowrap">Voltage</th>
-                      <th className="pb-2 font-medium whitespace-nowrap">Energy</th>
+                      <th className="pb-2 font-medium whitespace-nowrap">Stored Energy</th>
                       <th className="pb-2 font-medium whitespace-nowrap">State</th>
                       <th className="pb-2 font-medium whitespace-nowrap">LDO</th>
                     </tr>
@@ -122,7 +123,7 @@ export default function LiveDataPage() {
                               {r.voltage_v.toFixed(2)} V
                             </td>
                             <td className="py-2 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
-                              {r.energy_j.toFixed(1)} J
+                              {storedEnergyJ(r.voltage_v).toFixed(1)} J
                             </td>
                             <td className="py-2 text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">{r.pwr_state}</td>
                             <td className="py-2">

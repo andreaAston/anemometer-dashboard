@@ -7,6 +7,7 @@ import { WindTrendChart } from "@/components/WindTrendChart";
 import { SystemStatusPanel } from "@/components/SystemStatusPanel";
 import { RecentReadingsTable } from "@/components/RecentReadingsTable";
 import { useReadings } from "@/lib/useReadings";
+import { storedEnergyJ, SUPERCAPACITOR_BANK } from "@/lib/power";
 
 export default function DashboardPage() {
   const { latest, history, todayMax, dailyAverage, lastLoggedLabel, loading } =
@@ -17,19 +18,19 @@ export default function DashboardPage() {
       title="Wind Monitoring Dashboard"
       subtitle="Self-Powered Data Logging Anemometer · MUBAS"
     >
-      {/* Top row: Gauge + stats */}
+      {/* Overview */}
       <div
-        className="mb-5 grid grid-cols-1 gap-5 rounded-xl border p-5 lg:grid-cols-[300px_1fr]"
+        className="mb-3 grid grid-cols-1 gap-3 rounded-xl border p-3 lg:grid-cols-[240px_minmax(0,1fr)]"
         style={{ borderColor: "var(--color-border)", background: "var(--color-surface)" }}
       >
         <div className="flex items-center justify-center">
-          <WindGauge speedMs={latest?.wind_speed_ms ?? 0} />
+          <WindGauge speedMs={latest?.wind_speed_ms ?? 0} compact />
         </div>
-        <div className="flex flex-col justify-center gap-3">
-          <p className="text-sm font-medium text-[var(--color-ink-muted)]">
+        <div className="flex flex-col justify-center gap-2">
+          <p className="text-xs font-medium text-[var(--color-ink-muted)]">
             Real-Time Wind Speed
           </p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <StatCard
               label="Today's Max"
               value={todayMax.toFixed(2)}
@@ -49,17 +50,23 @@ export default function DashboardPage() {
               unit="m/s"
               sublabel="24 hours"
             />
+            <StatCard
+              label="Stored Energy"
+              value={latest ? storedEnergyJ(latest.voltage_v).toFixed(1) : "—"}
+              unit="J"
+              sublabel={`${SUPERCAPACITOR_BANK.count} caps · ${SUPERCAPACITOR_BANK.equivalentCapacitanceF.toFixed(2)} F`}
+            />
           </div>
         </div>
       </div>
 
-      {/* Bottom row: Chart + status / table */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]">
+      {/* Overview ends here; recent readings are below the fold. */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.4fr_1fr]">
         <div
-          className="rounded-xl border p-4"
+          className="rounded-xl border p-3"
           style={{ borderColor: "var(--color-border)", background: "var(--color-surface)" }}
         >
-          <p className="mb-2 text-sm font-medium">Wind Speed (m/s) — Last 24 Hours</p>
+          <p className="mb-1 text-xs font-medium">Wind Speed (m/s) — Last 24 Hours</p>
           <WindTrendChart data={history} />
         </div>
 
@@ -70,7 +77,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-3">
         <RecentReadingsTable data={history} />
       </div>
 

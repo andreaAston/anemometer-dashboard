@@ -22,7 +22,13 @@ function arcPath(cx: number, cy: number, r: number, startAngle: number, endAngle
   return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
 }
 
-export function WindGauge({ speedMs }: { speedMs: number }) {
+export function WindGauge({
+  speedMs,
+  compact = false,
+}: {
+  speedMs: number;
+  compact?: boolean;
+}) {
   const cx = 150;
   const cy = 140;
   const r = 110;
@@ -34,7 +40,10 @@ export function WindGauge({ speedMs }: { speedMs: number }) {
 
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 300 175" className="w-full max-w-[300px]">
+      <svg
+        viewBox="0 0 300 175"
+        className={`w-full ${compact ? "max-w-[240px]" : "max-w-[300px]"}`}
+      >
         {/* Track */}
         <path
           d={arcPath(cx, cy, r, ARC_START_ANGLE, ARC_END_ANGLE)}
@@ -86,7 +95,9 @@ export function WindGauge({ speedMs }: { speedMs: number }) {
 
       <div className="-mt-2 flex flex-col items-center">
         <div className="flex items-baseline gap-1.5">
-          <span className="font-display text-5xl font-medium tabular-nums">
+          <span
+            className={`font-display ${compact ? "text-4xl" : "text-5xl"} font-medium tabular-nums`}
+          >
             {speedMs.toFixed(2)}
           </span>
           <span className="text-base text-[var(--color-ink-muted)]">m/s</span>

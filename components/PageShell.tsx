@@ -42,9 +42,9 @@ export function PageShell({
     <div className="flex h-screen overflow-hidden">
       <Sidebar lastLoggedLabel={lastLoggedLabel} />
 
-      <main className="flex-1 overflow-y-auto px-8 py-6">
-        <div className="sticky top-0 z-30 mb-6 rounded-3xl border bg-[rgba(16,185,129,0.12)] px-4 py-4 shadow-sm backdrop-blur-xl sm:px-6 sm:py-5" style={{ borderColor: "rgba(16,185,129,0.35)" }}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <main className="flex-1 overflow-y-auto px-3 py-3 sm:px-5 sm:py-4 lg:px-6">
+        <div className="sticky top-0 z-30 mb-3 rounded-2xl border bg-[rgba(16,185,129,0.12)] px-3 py-2.5 shadow-sm backdrop-blur-xl sm:px-4 sm:py-3" style={{ borderColor: "rgba(16,185,129,0.35)" }}>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="font-display text-xl sm:text-2xl md:text-3xl font-medium leading-tight">{title}</h1>
               <p className="mt-0.5 text-xs sm:text-sm text-[var(--color-ink-muted)]">

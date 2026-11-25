@@ -1,4 +1,5 @@
 import type { Reading } from "@/lib/supabase";
+import { storedEnergyJ } from "@/lib/power";
 
 const CSV_COLUMNS: (keyof Reading)[] = [
   "timestamp",
@@ -15,7 +16,7 @@ export function readingsToCsv(rows: Reading[]): string {
   const header = CSV_COLUMNS.join(",");
   const lines = rows.map((r) =>
     CSV_COLUMNS.map((col) => {
-      const value = r[col];
+      const value = col === "energy_j" ? storedEnergyJ(r.voltage_v) : r[col];
       // Wrap in quotes if it contains a comma (defensive, shouldn't happen with this schema)
       const str = String(value);
       return str.includes(",") ? `"${str}"` : str;

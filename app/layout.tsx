@@ -18,6 +18,10 @@ export const metadata: Metadata = {
   title: "MUBAS Anemometer — Wind Monitoring Dashboard",
   description:
     "Self-powered, energy-aware wind speed monitoring for MUBAS, Malawi.",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+  },
 };
 
 export default function RootLayout({

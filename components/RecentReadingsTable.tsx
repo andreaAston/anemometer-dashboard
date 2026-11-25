@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import type { Reading } from "@/lib/supabase";
 import { formatTimestampWithYear, groupByYear } from "@/lib/date";
+import { storedEnergyJ } from "@/lib/power";
 
 export function RecentReadingsTable({ data }: { data: Reading[] }) {
   const rows = [...data].reverse().slice(0, 8);
@@ -36,7 +37,7 @@ export function RecentReadingsTable({ data }: { data: Reading[] }) {
                 <th className="pb-2 font-medium whitespace-nowrap">Timestamp</th>
                 <th className="pb-2 font-medium whitespace-nowrap">Wind Speed</th>
                 <th className="pb-2 font-medium whitespace-nowrap">Voltage</th>
-                <th className="pb-2 font-medium whitespace-nowrap">Energy</th>
+                <th className="pb-2 font-medium whitespace-nowrap">Stored Energy</th>
               </tr>
             </thead>
             <tbody>
@@ -63,7 +64,7 @@ export function RecentReadingsTable({ data }: { data: Reading[] }) {
                         {r.voltage_v.toFixed(2)} V
                       </td>
                       <td className="py-2 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
-                        {r.energy_j.toFixed(1)} J
+                        {storedEnergyJ(r.voltage_v).toFixed(1)} J
                       </td>
                     </tr>
                   ))}

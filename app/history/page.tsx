@@ -5,6 +5,7 @@ import { PageShell } from "@/components/PageShell";
 import { HistoryChart } from "@/components/HistoryChart";
 import { useReadingsRange, type DateRangePreset } from "@/lib/useReadingsRange";
 import { formatTimestampWithYear, groupByYear } from "@/lib/date";
+import { storedEnergyJ } from "@/lib/power";
 
 const PRESETS: { value: DateRangePreset; label: string }[] = [
   { value: "24h", label: "Last 24 hours" },
@@ -94,7 +95,7 @@ export default function HistoryPage() {
                     <th className="pb-2 font-medium whitespace-nowrap">Timestamp</th>
                     <th className="pb-2 font-medium whitespace-nowrap">Wind Speed</th>
                     <th className="pb-2 font-medium whitespace-nowrap">Voltage</th>
-                    <th className="pb-2 font-medium whitespace-nowrap">Energy</th>
+                    <th className="pb-2 font-medium whitespace-nowrap">Stored Energy</th>
                     <th className="pb-2 font-medium whitespace-nowrap">Power State</th>
                   </tr>
                 </thead>
@@ -118,7 +119,7 @@ export default function HistoryPage() {
                             {r.voltage_v.toFixed(2)} V
                           </td>
                           <td className="py-2 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
-                            {r.energy_j.toFixed(1)} J
+                            {storedEnergyJ(r.voltage_v).toFixed(1)} J
                           </td>
                           <td className="py-2 text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">{r.pwr_state}</td>
                         </tr>
