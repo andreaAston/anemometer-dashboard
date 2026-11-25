@@ -45,11 +45,11 @@ function StatusRow({
 export function SystemStatusPanel({
   latest,
   entryCount,
-  lastLoggedLabel,
+  lastLoggedAt,
 }: {
   latest: Reading | null;
   entryCount: number;
-  lastLoggedLabel: string;
+  lastLoggedAt: string;
 }) {
   const voltageRangePercent = latest
     ? voltageToOperatingRangePercent(latest.voltage_v)
@@ -141,7 +141,7 @@ export function SystemStatusPanel({
         <StatusRow
           icon={HardDrive}
           label="Last logged"
-          value={lastLoggedLabel}
+          value={lastLoggedAt}
         />
       </div>
     </div>

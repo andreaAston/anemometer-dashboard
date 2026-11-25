@@ -10,15 +10,11 @@ import {
   CartesianGrid,
 } from "recharts";
 import type { Reading } from "@/lib/supabase";
-
-function formatHour(iso: string) {
-  const d = new Date(iso);
-  return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-}
+import { formatClockTime } from "@/lib/date";
 
 export function WindTrendChart({ data }: { data: Reading[] }) {
   const chartData = data.map((r) => ({
-    time: formatHour(r.inserted_at),
+    time: formatClockTime(r.timestamp),
     speed: Number(r.wind_speed_ms.toFixed(2)),
   }));
 

@@ -8,9 +8,10 @@ import { SystemStatusPanel } from "@/components/SystemStatusPanel";
 import { RecentReadingsTable } from "@/components/RecentReadingsTable";
 import { useReadings } from "@/lib/useReadings";
 import { storedEnergyJ, SUPERCAPACITOR_BANK } from "@/lib/power";
+import { formatClockTime } from "@/lib/date";
 
 export default function DashboardPage() {
-  const { latest, history, todayMax, dailyAverage, lastLoggedLabel, loading } =
+  const { latest, history, todayMax, dailyAverage, lastLoggedAt, loading } =
     useReadings();
 
   return (
@@ -37,10 +38,7 @@ export default function DashboardPage() {
               unit="m/s"
               sublabel={
                 latest
-                  ? new Date(latest.inserted_at).toLocaleTimeString("en-GB", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })
+                  ? formatClockTime(latest.timestamp)
                   : undefined
               }
             />
@@ -73,7 +71,7 @@ export default function DashboardPage() {
         <SystemStatusPanel
           latest={latest}
           entryCount={history.length}
-          lastLoggedLabel={lastLoggedLabel}
+          lastLoggedAt={lastLoggedAt}
         />
       </div>
 

@@ -11,12 +11,10 @@ import {
   Legend,
 } from "recharts";
 import type { Reading } from "@/lib/supabase";
+import { formatClockTime, formatDateWithYear } from "@/lib/date";
 
 function formatLabel(iso: string, dense: boolean) {
-  const d = new Date(iso);
-  return dense
-    ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })
-    : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return dense ? formatDateWithYear(iso) : formatClockTime(iso);
 }
 
 export function HistoryChart({ data }: { data: Reading[] }) {
@@ -25,7 +23,7 @@ export function HistoryChart({ data }: { data: Reading[] }) {
   const dense = data.length > 150;
 
   const chartData = data.map((r) => ({
-    time: formatLabel(r.inserted_at, dense),
+    time: formatLabel(r.timestamp, dense),
     speed: Number(r.wind_speed_ms.toFixed(2)),
     voltage: Number(r.voltage_v.toFixed(2)),
   }));

@@ -55,7 +55,7 @@ export function RecentReadingsTable({ data }: { data: Reading[] }) {
                       style={{ borderColor: "var(--color-border)" }}
                     >
                       <td className="py-2 text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
-                        {formatTimestampWithYear(r.inserted_at)}
+                        {formatTimestampWithYear(r.timestamp)}
                       </td>
                       <td className="py-2 font-medium tabular-nums text-xs sm:text-sm whitespace-nowrap">
                         {r.wind_speed_ms.toFixed(2)} m/s

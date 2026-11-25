@@ -18,7 +18,7 @@ export function PageShell({
 }) {
   const router = useRouter();
   const { session, loading } = useAuth();
-  const { lastLoggedLabel, error } = useReadings();
+  const { lastLoggedAt, error } = useReadings();
 
   useEffect(() => {
     if (!loading && !session) {
@@ -40,7 +40,7 @@ export function PageShell({
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <Sidebar lastLoggedLabel={lastLoggedLabel} />
+      <Sidebar lastLoggedAt={lastLoggedAt} />
 
       <main className="flex-1 overflow-y-auto px-3 py-3 sm:px-5 sm:py-4 lg:px-6">
         <div className="sticky top-0 z-30 mb-3 rounded-2xl border bg-[rgba(16,185,129,0.12)] px-3 py-2.5 shadow-sm backdrop-blur-xl sm:px-4 sm:py-3" style={{ borderColor: "rgba(16,185,129,0.35)" }}>
@@ -52,7 +52,7 @@ export function PageShell({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[var(--color-ink-muted)]">
-              <span>Last logged {lastLoggedLabel}</span>
+              <span>Last logged {lastLoggedAt}</span>
               <button
                 onClick={() => window.location.reload()}
                 className="ml-2 rounded-md p-1.5 hover:bg-black/5"

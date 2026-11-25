@@ -114,7 +114,7 @@ export default function LiveDataPage() {
                             }}
                           >
                             <td className="py-2 tabular-nums text-[var(--color-ink-muted)] text-xs sm:text-sm whitespace-nowrap">
-                              {formatTimeWithYear(r.inserted_at)}
+                              {formatTimeWithYear(r.timestamp)}
                             </td>
                             <td className="py-2 font-medium tabular-nums text-xs sm:text-sm whitespace-nowrap">
                               {r.wind_speed_ms.toFixed(2)} m/s

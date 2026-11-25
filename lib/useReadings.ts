@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { supabase, type Reading } from "@/lib/supabase";
+import { formatTimeWithYear } from "@/lib/date";
 
 const REFRESH_INTERVAL_MS = 30_000;
 const HISTORY_WINDOW_HOURS = 24;
@@ -11,20 +12,18 @@ export type DashboardStats = {
   history: Reading[];
   todayMax: number;
   dailyAverage: number;
-  lastLoggedLabel: string;
+  lastLoggedAt: string;
   loading: boolean;
   error: string | null;
 };
 
-function timeAgoLabel(isoString: string | undefined): string {
-  if (!isoString) return "never";
-  const diffMs = Date.now() - new Date(isoString).getTime();
-  const mins = Math.floor(diffMs / 60_000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
+function formatLoggedAt(reading: Reading | null): string {
+  if (!reading) return "No readings";
+
+  const deviceTimestamp = formatTimeWithYear(reading.timestamp);
+  return deviceTimestamp === "Invalid timestamp"
+    ? formatTimeWithYear(reading.inserted_at)
+    : deviceTimestamp;
 }
 
 export function useReadings(): DashboardStats {
@@ -48,6 +47,7 @@ export function useReadings(): DashboardStats {
         .from("readings")
         .select("*")
         .order("inserted_at", { ascending: false })
+        .order("id", { ascending: false })
         .limit(1),
     ]);
 
@@ -66,7 +66,7 @@ export function useReadings(): DashboardStats {
   }, []);
 
   useEffect(() => {
-    fetchData();
+    void Promise.resolve().then(fetchData);
     const interval = setInterval(fetchData, REFRESH_INTERVAL_MS);
     return () => clearInterval(interval);
   }, [fetchData]);
@@ -86,7 +86,7 @@ export function useReadings(): DashboardStats {
     history,
     todayMax,
     dailyAverage,
-    lastLoggedLabel: timeAgoLabel(latest?.inserted_at),
+    lastLoggedAt: formatLoggedAt(latest),
     loading,
     error,
   };
