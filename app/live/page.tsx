@@ -7,7 +7,7 @@ import { useReadings } from "@/lib/useReadings";
 import { formatTimeWithYear, groupByYear } from "@/lib/date";
 
 export default function LiveDataPage() {
-  const { latest, history, isLive } = useReadings();
+  const { latest, history } = useReadings();
   const recent = [...history].reverse().slice(0, 20);
   const groupedRecent = groupByYear(recent);
 
@@ -25,7 +25,7 @@ export default function LiveDataPage() {
           <p className="mb-4 text-sm font-medium text-[var(--color-ink-muted)]">
             Current Reading
           </p>
-          <WindGauge speedMs={latest?.wind_speed_ms ?? 0} live={isLive} />
+          <WindGauge speedMs={latest?.wind_speed_ms ?? 0} />
 
           {latest && (
             <div

@@ -63,8 +63,8 @@ Supabase SQL Editor before using the Settings page's calibration card.
 
 Run `scripts/seed-demo-data.sql` in the Supabase SQL Editor to insert ~96
 demo readings spanning the last 24 hours. Safe to re-run — it always
-generates data ending at the current moment, so re-running it also refreshes
-the "Live" status on the dashboard.
+generates data ending at the current moment, updating the latest logged time
+shown on the dashboard.
 
 ## Pages
 

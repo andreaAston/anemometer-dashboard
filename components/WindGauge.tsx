@@ -22,7 +22,7 @@ function arcPath(cx: number, cy: number, r: number, startAngle: number, endAngle
   return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
 }
 
-export function WindGauge({ speedMs, live }: { speedMs: number; live: boolean }) {
+export function WindGauge({ speedMs }: { speedMs: number }) {
   const cx = 150;
   const cy = 140;
   const r = 110;
@@ -90,13 +90,6 @@ export function WindGauge({ speedMs, live }: { speedMs: number; live: boolean })
             {speedMs.toFixed(2)}
           </span>
           <span className="text-base text-[var(--color-ink-muted)]">m/s</span>
-        </div>
-        <div className="mt-1 flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${live ? "animate-pulse-live" : ""}`}
-            style={{ background: live ? "var(--color-live)" : "var(--color-danger)" }}
-          />
-          {live ? "Live" : "No recent signal"}
         </div>
       </div>
     </div>

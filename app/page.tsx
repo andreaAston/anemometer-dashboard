@@ -9,7 +9,7 @@ import { RecentReadingsTable } from "@/components/RecentReadingsTable";
 import { useReadings } from "@/lib/useReadings";
 
 export default function DashboardPage() {
-  const { latest, history, todayMax, dailyAverage, isLive, loading } =
+  const { latest, history, todayMax, dailyAverage, lastLoggedLabel, loading } =
     useReadings();
 
   return (
@@ -23,7 +23,7 @@ export default function DashboardPage() {
         style={{ borderColor: "var(--color-border)", background: "var(--color-surface)" }}
       >
         <div className="flex items-center justify-center">
-          <WindGauge speedMs={latest?.wind_speed_ms ?? 0} live={isLive} />
+          <WindGauge speedMs={latest?.wind_speed_ms ?? 0} />
         </div>
         <div className="flex flex-col justify-center gap-3">
           <p className="text-sm font-medium text-[var(--color-ink-muted)]">
@@ -63,7 +63,11 @@ export default function DashboardPage() {
           <WindTrendChart data={history} />
         </div>
 
-        <SystemStatusPanel latest={latest} isLive={isLive} entryCount={history.length} />
+        <SystemStatusPanel
+          latest={latest}
+          entryCount={history.length}
+          lastLoggedLabel={lastLoggedLabel}
+        />
       </div>
 
       <div className="mt-5">

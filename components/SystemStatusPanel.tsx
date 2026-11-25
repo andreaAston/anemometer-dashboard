@@ -1,6 +1,6 @@
 "use client";
 
-import { Battery, HardDrive, Wifi, CloudUpload, Zap } from "lucide-react";
+import { Battery, HardDrive, Wifi, Zap, Wind } from "lucide-react";
 import type { Reading } from "@/lib/supabase";
 import { voltageToOperatingRangePercent } from "@/lib/power";
 
@@ -41,16 +41,17 @@ function StatusRow({
 
 export function SystemStatusPanel({
   latest,
-  isLive,
   entryCount,
+  lastLoggedLabel,
 }: {
   latest: Reading | null;
-  isLive: boolean;
   entryCount: number;
+  lastLoggedLabel: string;
 }) {
   const voltageRangePercent = latest
     ? voltageToOperatingRangePercent(latest.voltage_v)
     : 0;
+  const rotationDetected = latest !== null && latest.wind_speed_ms > 0;
 
   return (
     <div
@@ -60,6 +61,23 @@ export function SystemStatusPanel({
       <p className="mb-1 text-sm font-medium">System Status</p>
 
       <div className="divide-y" style={{ borderColor: "var(--color-border)" }}>
+        <StatusRow
+          icon={Wind}
+          label="Charging estimate"
+          value={
+            latest
+              ? rotationDetected
+                ? "Rotation detected"
+                : "No rotation"
+              : "No reading"
+          }
+          valueColor={
+            rotationDetected ? "var(--color-live)" : "var(--color-ink-muted)"
+          }
+        />
+        <p className="py-1 text-[10px] text-[var(--color-ink-muted)]">
+          Inferred from Hall-derived speed in the latest logged sample; charge current is not measured.
+        </p>
         <StatusRow
           icon={Zap}
           label="Power Source"
@@ -111,10 +129,9 @@ export function SystemStatusPanel({
           valueColor="var(--color-energy)"
         />
         <StatusRow
-          icon={CloudUpload}
-          label="Data Sync"
-          value={isLive ? "Active" : "Stale"}
-          valueColor={isLive ? "var(--color-live)" : "var(--color-danger)"}
+          icon={HardDrive}
+          label="Last logged"
+          value={lastLoggedLabel}
         />
       </div>
     </div>

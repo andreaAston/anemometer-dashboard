@@ -27,11 +27,9 @@ const NAV_ITEMS = [
 ];
 
 export function Sidebar({
-  isLive,
-  lastSyncLabel,
+  lastLoggedLabel,
 }: {
-  isLive: boolean;
-  lastSyncLabel: string;
+  lastLoggedLabel: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -90,22 +88,14 @@ export function Sidebar({
         <div
           className="rounded-lg px-2 md:px-3 py-2 text-[12px] flex items-center md:block gap-2"
           style={{ background: "var(--color-sidebar-hover)" }}
-          title={`Status: ${isLive ? "System Online" : "Offline"} • Last sync: ${lastSyncLabel}`}
+          title={`Last logged ${lastLoggedLabel}`}
         >
-          <div className="flex items-center gap-2 md:gap-1">
-            <span
-              className={`h-2 w-2 rounded-full ${isLive ? "animate-pulse-live" : ""}`}
-              style={{
-                background: isLive ? "var(--color-live)" : "var(--color-danger)",
-              }}
-            />
-            <span className="hidden md:inline text-white/80">
-              {isLive ? "System Online" : "Offline"}
-            </span>
+          <div className="text-white/80">
+            <span className="md:hidden">Last logged</span>
+            <span className="hidden md:inline">Last logged: {lastLoggedLabel}</span>
           </div>
           <div className="hidden md:block mt-2 text-white/45">
             <p>Power: Supercapacitor</p>
-            <p>Last sync: {lastSyncLabel}</p>
           </div>
         </div>
 

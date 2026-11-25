@@ -11,8 +11,7 @@ export type DashboardStats = {
   history: Reading[];
   todayMax: number;
   dailyAverage: number;
-  lastSyncLabel: string;
-  isLive: boolean;
+  lastLoggedLabel: string;
   loading: boolean;
   error: string | null;
 };
@@ -30,6 +29,7 @@ function timeAgoLabel(isoString: string | undefined): string {
 
 export function useReadings(): DashboardStats {
   const [history, setHistory] = useState<Reading[]>([]);
+  const [latest, setLatest] = useState<Reading | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,17 +38,29 @@ export function useReadings(): DashboardStats {
       Date.now() - HISTORY_WINDOW_HOURS * 60 * 60 * 1000
     ).toISOString();
 
-    const { data, error: fetchError } = await supabase
-      .from("readings")
-      .select("*")
-      .gte("inserted_at", since)
-      .order("inserted_at", { ascending: true });
+    const [historyResult, latestResult] = await Promise.all([
+      supabase
+        .from("readings")
+        .select("*")
+        .gte("inserted_at", since)
+        .order("inserted_at", { ascending: true }),
+      supabase
+        .from("readings")
+        .select("*")
+        .order("inserted_at", { ascending: false })
+        .limit(1),
+    ]);
 
-    if (fetchError) {
-      setError(fetchError.message);
+    if (historyResult.error || latestResult.error) {
+      setError(
+        historyResult.error?.message ??
+          latestResult.error?.message ??
+          "Unable to load readings"
+      );
     } else {
       setError(null);
-      setHistory(data ?? []);
+      setHistory(historyResult.data ?? []);
+      setLatest(latestResult.data?.[0] ?? null);
     }
     setLoading(false);
   }, []);
@@ -58,8 +70,6 @@ export function useReadings(): DashboardStats {
     const interval = setInterval(fetchData, REFRESH_INTERVAL_MS);
     return () => clearInterval(interval);
   }, [fetchData]);
-
-  const latest = history.length > 0 ? history[history.length - 1] : null;
 
   const todayMax =
     history.length > 0
@@ -71,19 +81,12 @@ export function useReadings(): DashboardStats {
       ? history.reduce((sum, r) => sum + r.wind_speed_ms, 0) / history.length
       : 0;
 
-  // "Live" means a reading landed within the last 2 sleep cycles worth of time.
-  // Conservative threshold since deep-sleep duration varies 30s-600s by power state.
-  const isLive =
-    latest !== null &&
-    Date.now() - new Date(latest.inserted_at).getTime() < 20 * 60 * 1000;
-
   return {
     latest,
     history,
     todayMax,
     dailyAverage,
-    lastSyncLabel: timeAgoLabel(latest?.inserted_at),
-    isLive,
+    lastLoggedLabel: timeAgoLabel(latest?.inserted_at),
     loading,
     error,
   };

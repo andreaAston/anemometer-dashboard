@@ -7,7 +7,7 @@ import { Battery, AlertTriangle } from "lucide-react";
 import { POWER_TIERS, SUPERCAPACITOR_BANK } from "@/lib/power";
 
 export default function SystemStatusPage() {
-  const { latest, isLive, history } = useReadings();
+  const { latest, history, lastLoggedLabel } = useReadings();
 
   const ldoWarnings = history.filter((r) => !r.ldo_ok).length;
   const ldoWarningPct =
@@ -22,7 +22,11 @@ export default function SystemStatusPage() {
     <PageShell title="System Status" subtitle="Power management and deep-sleep scheduling detail">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-5">
-          <SystemStatusPanel latest={latest} isLive={isLive} entryCount={history.length} />
+          <SystemStatusPanel
+            latest={latest}
+            entryCount={history.length}
+            lastLoggedLabel={lastLoggedLabel}
+          />
 
           {/* LDO health card */}
           <div
