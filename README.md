@@ -52,12 +52,14 @@ on readings for insert to anon with check (true);
 These open anonymous policies are suitable only for a trusted development
 network; use stricter policies before exposing either project publicly.
 
-## Remote Calibration Setup
+## Calibration Setup
 
-The Settings page can update `wind_cal_factor` remotely — the ESP32 picks
-up changes on its next WiFi-connected wake cycle, no re-flash needed. This
-requires a second table. Run `scripts/create-device-config.sql` once in the
-Supabase SQL Editor before using the Settings page's calibration card.
+The Settings page can update `wind_cal_factor` in local Supabase — the ESP32
+picks up changes on its next WiFi-connected wake cycle, no re-flash needed.
+Before using the Settings page's calibration card, run
+`scripts/create-device-config.sql` in the **local** Supabase SQL Editor. The
+script is safe to rerun and grants the dashboard's signed-in user access to the
+single configuration row.
 
 ## Previewing Without Hardware
 

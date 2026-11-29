@@ -8,7 +8,7 @@
 -- since changing those mid-field-test is riskier than useful.
 -- ════════════════════════════════════════════════════════════════
 
-create table device_config (
+create table if not exists public.device_config (
   id smallint primary key default 1,
   wind_cal_factor float not null default 0.18,
   updated_at timestamptz not null default now(),
@@ -18,15 +18,21 @@ create table device_config (
 );
 
 -- Seed the one row with the firmware's current default
-insert into device_config (id, wind_cal_factor, updated_by)
+insert into public.device_config (id, wind_cal_factor, updated_by)
 values (1, 0.18, 'initial-seed')
 on conflict (id) do nothing;
 
--- RLS: same pattern as readings — public read/write via anon key
-alter table device_config enable row level security;
+-- Allow both the device (anon) and signed-in dashboard (authenticated).
+alter table public.device_config enable row level security;
+
+drop policy if exists "Allow public read access" on public.device_config;
+drop policy if exists "Allow public update access" on public.device_config;
+
+grant select, update on public.device_config to anon, authenticated;
 
 create policy "Allow public read access"
-on device_config for select to anon using (true);
+on public.device_config for select to anon, authenticated using (true);
 
 create policy "Allow public update access"
-on device_config for update to anon using (true) with check (id = 1);
+on public.device_config for update to anon, authenticated
+using (true) with check (id = 1);

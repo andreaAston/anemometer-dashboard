@@ -3,6 +3,13 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabase, type DeviceConfig } from "@/lib/supabase";
 
+function configErrorMessage(error: { code?: string; message: string }): string {
+  if (error.code === "PGRST116") {
+    return "No device_config row with id=1 is visible. Run scripts/create-device-config.sql in the local Supabase SQL Editor to seed the row and grant signed-in access.";
+  }
+  return error.message;
+}
+
 export function useDeviceConfig() {
   const [config, setConfig] = useState<DeviceConfig | null>(null);
   const [loading, setLoading] = useState(true);
@@ -18,7 +25,7 @@ export function useDeviceConfig() {
       .single();
 
     if (fetchError) {
-      setError(fetchError.message);
+      setError(configErrorMessage(fetchError));
     } else {
       setError(null);
       setConfig(data);
@@ -27,7 +34,7 @@ export function useDeviceConfig() {
   }, []);
 
   useEffect(() => {
-    fetchConfig();
+    void Promise.resolve().then(fetchConfig);
   }, [fetchConfig]);
 
   const updateCalFactor = useCallback(
@@ -47,7 +54,7 @@ export function useDeviceConfig() {
       setSaving(false);
 
       if (updateError) {
-        setError(updateError.message);
+        setError(configErrorMessage(updateError));
         return false;
       }
       setError(null);
