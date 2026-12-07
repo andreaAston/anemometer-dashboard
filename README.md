@@ -102,6 +102,45 @@ so the sync worker cannot copy them to cloud until firmware-side replay is
 implemented. Use an ISO-8601 timestamp; an invalid RTC marker such as `RTC_ERR`
 cannot be inserted into a timestamp column.
 
+## Supabase Warmup Cron
+
+Vercel Cron calls `/api/cron/supabase-warmup` daily at 06:00 UTC. The endpoint
+requires the `Authorization: Bearer ...` token, reads at most one `timestamp`
+from the cloud `readings` table using a server-side anon/publishable key, and
+does not write data. All endpoint responses disable caching. To change the UTC
+run time or interval, edit the `schedule` cron expression in `vercel.json` and
+redeploy; confirm the selected Vercel plan supports the desired cron frequency.
+
+The route reads these server-only variables from `process.env`. Next.js loads
+them from `.env.local` during local development; set the same variable names
+in the Vercel deployment environment (Production) for scheduled runs:
+
+| Variable | Purpose |
+|----------|---------|
+| `CRON_SECRET` | Bearer-token secret of at least 32 random bytes used to authorize the scheduled request |
+| `SUPABASE_URL` | Cloud Supabase project URL |
+| `SUPABASE_ANON_KEY` or `SUPABASE_PUBLISHABLE_KEY` | Cloud anon/publishable key with read access to `readings` |
+| `RESEND_API_KEY` | Resend API key used only by the server to send warmup notifications |
+| `WARMUP_EMAIL_FROM` | Verified sender address in Resend |
+| `WARMUP_EMAIL_TO` | Recipient address for warmup notifications |
+
+Keep real values in `.env.local` locally and deployment environment settings
+on Vercel, not source control or `NEXT_PUBLIC_*` variables. The example file
+leaves the warmup values blank; do not commit real credentials. Do not configure
+a service-role key for this ping.
+Vercel Cron uses `CRON_SECRET` for its authorization header when that variable
+is configured. Configure the Resend sender and recipient as deployment
+environment variables as well; Resend requires the sender address/domain to be
+verified. The endpoint emails after each completed Supabase ping attempt,
+including failed attempts, and reports notification delivery separately from
+the ping result.
+
+A scheduled read is only a best-effort activity signal; it does not guarantee
+that Supabase will remain active or prevent a project from being paused.
+Supabase inactivity and pause rules vary by plan and may change, so check the
+current policy and the project's plan before relying on this warmup. Also check
+the Vercel plan's cron availability and frequency limits.
+
 The three-capacitor bank is rated for 7.5 V total, but the charging circuit
 clamps it near 6.2 V. The dashboard gauge and demo data use the approximate
 clamp as the operational upper voltage, not the capacitor rating.

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/sync-core.test.mjs",
+    "test": "node --test tests/sync-core.test.mjs tests/supabase-warmup.test.mjs",
     "sync:worker": "node --env-file=.env.local scripts/sync-worker.mjs"
   },
   "dependencies": {
